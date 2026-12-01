@@ -1,6 +1,5 @@
 @echo off
-chcp 65001 >nul
-title Instalador de Base de Datos - VetCompras (MySQL 8.0)
+title Instalador de Base de Datos - VetCompras
 cd /d "%~dp0"
 
 echo ============================================================================
@@ -8,9 +7,15 @@ echo   INSTALADOR AUTOMATICO DE BASE DE DATOS - VETCOMPRAS (VETERINARIA HOLGUINO
 echo ============================================================================
 echo.
 
+if not exist "mysqlworkbrench\01_crear_base_de_datos.sql" (
+    echo [ERROR] No se encuentra la carpeta mysqlworkbrench\ junto a este archivo.
+    pause
+    exit /b 1
+)
+
 set "MYSQL_EXE="
-where mysql >nul 2>nul
-if not errorlevel 1 (
+where mysql >nul 2>&1
+if %errorlevel%==0 (
     set "MYSQL_EXE=mysql"
 ) else (
     for /d %%D in ("C:\Program Files\MySQL\MySQL Server*") do (
@@ -19,14 +24,7 @@ if not errorlevel 1 (
 )
 
 if "%MYSQL_EXE%"=="" (
-    echo [ERROR] No se encontro mysql.exe en el sistema.
-    echo Verifique que MySQL Server 8.0 este instalado en C:\Program Files\MySQL\.
-    pause
-    exit /b 1
-)
-
-if not exist "mysqlworkbench\01_crear_base_de_datos.sql" (
-    echo [ERROR] No se encuentra la carpeta mysqlworkbench\ junto a este archivo.
+    echo [ERROR] No se encontro MySQL Server instalado en el equipo.
     pause
     exit /b 1
 )
@@ -38,33 +36,28 @@ echo Conectando a MySQL Server (localhost:3306) con usuario '%DB_USER%'...
 echo.
 
 echo [1/3] Creando estructura de base de datos (bd_veterinaria)...
-"%MYSQL_EXE%" -u %DB_USER% -p%DB_PASS% --default-character-set=utf8mb4 < "mysqlworkbench\01_crear_base_de_datos.sql"
-if errorlevel 1 (
-    echo [ERROR] Fallo al ejecutar 01_crear_base_de_datos.sql. Verifique que el servicio MySQL este activo y que la clave sea 1234.
-    pause
-    exit /b 1
-)
+"%MYSQL_EXE%" -u %DB_USER% -p%DB_PASS% < "mysqlworkbrench\01_crear_base_de_datos.sql"
+if %errorlevel% neq 0 goto error_sql
 
 echo [2/3] Instalando 6 Triggers y 32 Procedimientos Almacenados...
-"%MYSQL_EXE%" -u %DB_USER% -p%DB_PASS% --default-character-set=utf8mb4 < "mysqlworkbench\02_triggers_y_procedimientos.sql"
-if errorlevel 1 (
-    echo [ERROR] Fallo al ejecutar 02_triggers_y_procedimientos.sql.
-    pause
-    exit /b 1
-)
+"%MYSQL_EXE%" -u %DB_USER% -p%DB_PASS% < "mysqlworkbrench\02_triggers_y_procedimientos.sql"
+if %errorlevel% neq 0 goto error_sql
 
 echo [3/3] Cargando registros iniciales y datos de prueba...
-"%MYSQL_EXE%" -u %DB_USER% -p%DB_PASS% --default-character-set=utf8mb4 < "mysqlworkbench\03_insertar_datos.sql"
-if errorlevel 1 (
-    echo [ERROR] Fallo al ejecutar 03_insertar_datos.sql.
-    pause
-    exit /b 1
-)
+"%MYSQL_EXE%" -u %DB_USER% -p%DB_PASS% < "mysqlworkbrench\03_insertar_datos.sql"
+if %errorlevel% neq 0 goto error_sql
 
 echo.
 echo ============================================================================
 echo   [EXITO] BASE DE DATOS 'bd_veterinaria' INSTALADA CORRECTAMENTE.
 echo   Ahora puede iniciar el sistema ejecutando: Ejecutar_VetCompras.bat
 echo ============================================================================
-echo.
 pause
+exit /b 0
+
+:error_sql
+echo.
+echo [ERROR] Ocurrio un problema al ejecutar los scripts SQL.
+echo Verifique que el servicio MySQL este activo y la contrasena sea correcta.
+pause
+exit /b 1
