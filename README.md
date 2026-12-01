@@ -34,11 +34,10 @@ Automatiza el ciclo de abastecimiento de insumos veterinarios: mantenimiento de 
 ## Instrucciones de Instalación y Ejecución
 
 ### Paso 1: Configurar la Base de Datos
-1. Abrir **MySQL Workbench** (MySQL Server 8.0+).
-2. Ejecutar los scripts de la carpeta `mysqlworkbrench/` en orden estricto:
-   1. `01_crear_base_de_datos.sql`
-   2. `02_triggers_y_procedimientos.sql`
-   3. `03_insertar_datos.sql`
+1. Verificar tener **MySQL Server 8.0+** activo en `localhost:3306`.
+2. Hacer doble clic sobre **`1_Instalar_BaseDeDatos.bat`** (preconfigurado con usuario `root` y contraseña `1234`, editable en Bloc de notas si su instancia usa otra clave) para ejecutar automáticamente los 3 scripts de `mysqlworkbrench/` en orden estricto.
+3. Esperar el mensaje `[EXITO] BASE DE DATOS 'bd_veterinaria' INSTALADA CORRECTAMENTE`.
+   *(Opcional: también puede ejecutar manualmente en MySQL Workbench los scripts `01_crear_base_de_datos.sql`, `02_triggers_y_procedimientos.sql` y `03_insertar_datos.sql`).*
 
 ### Paso 2: Ejecutar el Aplicativo
 1. Verificar tener instalado **Java JDK/JRE 17 o superior**.
